@@ -1,12 +1,19 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
-from src.config import settings
+from sqlalchemy.orm import sessionmaker, declarative_base
+import os
 
-engine = create_engine(
-    url=settings.database_url_psycopg,
-    echo=True
-)
-session = sessionmaker(engine)
+# Настройка БД
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "vacancies.db")
+DATABASE_URL = f"sqlite:///{DB_PATH}"
 
-class Base(DeclarativeBase):
-    pass
+engine = create_engine(DATABASE_URL, echo=True)
+SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
