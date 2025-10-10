@@ -1,13 +1,12 @@
 import logging
 from sqlalchemy.orm import Session
-from sqlalchemy import text  # Добавь этот импорт
+from sqlalchemy import text
 from new_database import engine, Base, get_db
 from etl.extract.hhparser import HHParser
 from etl.transform.data_processor import DataProcessor
 from etl.load.database_louder import DatabaseLoader
 from services.vacancy_service import VacancyService
 
-# Настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -70,10 +69,9 @@ def run_etl_pipeline():
     logger.info("🚀 Starting ETL pipeline")
 
     try:
-        # 1. Инициализация БД
         init_db()
 
-        # 2. EXTRACT
+        # EXTRACT
         parser = HHParser()
         raw_vacancies = parser.fetch_vacancies(search_text="Python", pages=1)
         logger.info(f"📥 EXTRACT: {len(raw_vacancies)} vacancies")
@@ -82,24 +80,24 @@ def run_etl_pipeline():
             logger.error("❌ No vacancies fetched")
             return
 
-        # 3. TRANSFORM
+        # TRANSFORM
         processor = DataProcessor()
         clean_df = processor.transform_raw_to_clean(raw_vacancies)
         logger.info(f"🔄 TRANSFORM: {len(clean_df)} vacancies processed")
 
-        # 4. LOAD
+        # LOAD
         with Session(engine) as db:
             DatabaseLoader.save_raw_vacancies(db, raw_vacancies)
             DatabaseLoader.save_clean_vacancies(db, clean_df)
 
             # Показываем статистику
             stats = VacancyService.get_vacancy_stats(db)
-            logger.info(f"📊 STATS: {stats}")
+            logger.info(f"STATS: {stats}")
 
-        logger.info("🎉 ETL pipeline completed!")
+        logger.info("ETL pipeline completed!")
 
     except Exception as e:
-        logger.error(f"❌ Pipeline failed: {e}")
+        logger.error(f"Pipeline failed: {e}")
         raise
 
 

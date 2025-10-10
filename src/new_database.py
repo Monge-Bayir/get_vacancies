@@ -26,19 +26,16 @@ def get_db():
 def create_tables():
     """Создает все таблицы в базе данных"""
     try:
-        # Импортируем модели для их регистрации
         from models.models import VacancyRaw, Vacancy
 
-        # Создаем таблицы
         Base.metadata.create_all(bind=engine)
         logger.info("✅ Таблицы созданы в БД")
 
-        # Проверяем созданные таблицы
         with engine.connect() as conn:
             result = conn.execute(text("SELECT name FROM sqlite_master WHERE type='table';"))
             tables = [row[0] for row in result]
-            logger.info(f"📊 Созданные таблицы: {tables}")
+            logger.info(f"Созданные таблицы: {tables}")
 
     except Exception as e:
-        logger.error(f"❌ Ошибка создания таблиц: {e}")
+        logger.error(f"Ошибка создания таблиц: {e}")
         raise

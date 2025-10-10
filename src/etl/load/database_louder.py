@@ -22,11 +22,11 @@ class DatabaseLoader:
                 db.add(vacancy_raw)
 
             db.commit()
-            logger.info(f"✅ Saved {len(vacancies_data)} raw vacancies")
+            logger.info(f"Saved {len(vacancies_data)} raw vacancies")
 
         except Exception as e:
             db.rollback()
-            logger.error(f"❌ Error saving raw vacancies: {e}")
+            logger.error(f"Error saving raw vacancies: {e}")
             raise
 
     @staticmethod
@@ -48,9 +48,9 @@ class DatabaseLoader:
                     db.merge(vacancy)
 
             db.commit()
-            logger.info(f"✅ Saved {len(clean_df)} clean vacancies")
+            logger.info(f"Saved {len(clean_df)} clean vacancies")
 
         except Exception as e:
             db.rollback()
-            logger.error(f"❌ Error saving clean vacancies: {e}")
+            logger.error(f"Error saving clean vacancies: {e}")
             raise
